@@ -14,7 +14,10 @@ URL Structure:
     /api/summary/               → summary            (GET)
 """
 from django.urls import path
-
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 from Expense.Controllers.expense_controller import (
     expense_list,
     expense_detail,
@@ -23,9 +26,19 @@ from Expense.Controllers.expense_controller import (
 )
 from Expense.Controllers.budget_controller import budget_list, budget_detail
 from Expense.Controllers.summery_controller import summary
+from Expense.Controllers.auth_controller    import (
+    register, logout, me, change_password_view,
+)
 
 
 urlpatterns = [
+     # ── Auth ──────────────────────────────────────────────────
+    path("auth/register/",        register,                      name="auth-register"),
+    path("auth/login/",           TokenObtainPairView.as_view(), name="auth-login"),
+    path("auth/refresh/",         TokenRefreshView.as_view(),    name="auth-refresh"),
+    path("auth/logout/",          logout,                        name="auth-logout"),
+    path("auth/me/",              me,                            name="auth-me"),
+    path("auth/change-password/", change_password_view,          name="auth-change-password"),
     # ── Expenses ─────────────────────────────────────────────
     path("expenses/",                expense_list,    name="expense-list"),
     path("expenses/<int:pk>/",       expense_detail,  name="expense-detail"),

@@ -1,2 +1,3 @@
-from Expense.Models.expense import Expense, Category
-from Expense.Models.budget import Budget
+from .Models.user import User
+from .Models.expense import Expense, Category
+from .Models.budget import Budget
