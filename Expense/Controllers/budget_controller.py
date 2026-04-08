@@ -25,7 +25,12 @@ def budget_list(request):
     if request.method == "GET":
         budgets    = get_all_budgets()
         serializer = BudgetSerializer(budgets, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "success": True,
+                "data": serializer.data,
+                "message": "Budgets retrieved successfully."
+            }, status=status.HTTP_200_OK)
 
     if request.method == "POST":
         serializer = BudgetSerializer(data=request.data)
@@ -36,9 +41,25 @@ def budget_list(request):
                 month=data["month"],
                 amount=data["amount"],
             )
-            response_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
-            return Response(BudgetSerializer(budget).data, status=response_status)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {
+                    "success": True,
+                    "data": BudgetSerializer(budget).data,
+                    "message": "Budget created/updated successfully."
+                }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+          
+            return Response(
+                {
+                    "success": True,
+                    "data": BudgetSerializer(budget).data,
+                    "message": "Budget created/updated successfully."
+                }, status=response_status)
+        return Response(
+            {
+                "success": False,
+                "data": {},
+                "error": serializer.errors
+            }, status=status.HTTP_400_BAD_REQUEST)
 
 
 # ── GET    /api/budgets/<id>/ ─────────────────────────────────
@@ -54,13 +75,24 @@ def budget_detail(request, pk):
     budget = get_budget_by_id(pk)
     if not budget:
         return Response(
-            {"error":f"Budget with ID {pk} not found."},
+            {
+
+                    "success": False,       
+                    "data": {},
+                    "error":f"Budget with ID {pk} not found."
+                },
             status=status.HTTP_404_NOT_FOUND,
         )
 
     if request.method == "GET":
         serializer = BudgetSerializer(budget)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "success": True,
+                "data": serializer.data,
+                "message": "Budget retrieved successfully."
+            }, status=status.HTTP_200_OK)
+            
 
     if request.method == "PATCH":
         serializer = BudgetSerializer(budget, data=request.data, partial=True)
@@ -70,12 +102,17 @@ def budget_detail(request, pk):
                 month=budget.month,
                 amount=serializer.validated_data["amount"],
             )
-            return Response(BudgetSerializer(budget).data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    if request.method == "DELETE":
-        delete_budget(budget)
+            return Response(
+                {
+                    "success": True,
+                    "data": BudgetSerializer(budget).data,
+                    "message": "Budget updated successfully."
+                }, status=status.HTTP_200_OK)
         return Response(
-            {"message": "Budget deleted successfully."},
-            status=status.HTTP_200_OK,
+            {
+                "success": False,
+                "data": {},
+                "error": serializer.errors
+            },
+            status=status.HTTP_400_BAD_REQUEST,
         ) 

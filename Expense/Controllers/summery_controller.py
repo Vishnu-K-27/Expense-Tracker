@@ -25,12 +25,20 @@ def summary(request):
             month = int(month_param)
             if not (1 <= month <= 12):
                 return Response(
-                    {"error": "month must be between 1 and 12."},
+                    {
+                        "success": False,
+                        "data": {},
+                        "error": "month must be between 1 and 12."
+                    },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
         except ValueError:
             return Response(
-                {"error": "month must be an integer."},
+                {
+                    "success": False,
+                    "data": {},
+                    "error": "month must be an integer."
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -39,10 +47,17 @@ def summary(request):
             year = int(year_param)
         except ValueError:
             return Response(
-                {"error": "year must be an integer."},
+                {
+                    "success": False,
+                    "data": {},
+                    "error": "year must be an integer."
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
     data       = get_summary(month=month, year=year)
     serializer = SummarySerializer(data)
-    return Response(serializer.data, status=status.HTTP_200_OK)
+    return Response({
+        "success": True,
+        "data": serializer.data
+    }, status=status.HTTP_200_OK)

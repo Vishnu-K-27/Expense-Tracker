@@ -39,19 +39,27 @@ def expense_list(request):
         expenses   = get_all_expenses(filters)
         serializer = ExpenseSerializer(expenses, many=True)
         return Response({
-            "count":   len(serializer.data),
-            "results": serializer.data,
+            "success": True,
+            "data": {
+                "count":   len(serializer.data),
+                "results": serializer.data,
+            }
         }, status=status.HTTP_200_OK)
 
     if request.method == "POST":
         serializer = ExpenseSerializer(data=request.data)
         if serializer.is_valid():
             expense = create_expense(serializer.validated_data)
-            return Response(
-                ExpenseSerializer(expense).data,
-                status=status.HTTP_201_CREATED,
-            )
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response({
+                "success": True,
+                "data": ExpenseSerializer(expense).data,
+                "message": "Expense created successfully."
+            }, status=status.HTTP_201_CREATED)
+        return Response({
+            "success": False,
+            "data": {},
+            "error": serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
 
 
 # ── GET    /api/expenses/<id>/ ────────────────────────────────
@@ -67,28 +75,43 @@ def expense_detail(request, pk):
     expense = get_expense_by_id(pk)
     if not expense:
         return Response(
-            {"error": f"Expense with ID {pk} not found."},
+            {
+                "success": False,
+                "data": {},
+                "error": f"Expense with ID {pk} not found."
+            },
             status=status.HTTP_404_NOT_FOUND,
         )
 
     if request.method == "GET":
         serializer = ExpenseSerializer(expense)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response({
+            "success": True,
+            "data": serializer.data
+        }, status=status.HTTP_200_OK)
 
     if request.method == "PATCH":
         serializer = ExpenseUpdateSerializer(expense, data=request.data, partial=True)
         if serializer.is_valid():
             updated = update_expense(expense, serializer.validated_data)
-            return Response(
-                ExpenseSerializer(updated).data,
-                status=status.HTTP_200_OK,
-            )
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response({
+                "success": True,
+                "data": ExpenseSerializer(updated).data,
+                "message": "Expense updated successfully."
+            }, status=status.HTTP_200_OK)
+        return Response({
+            "success": False,
+            "data": {},
+            "error": serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == "DELETE":
         delete_expense(expense)
         return Response(
-            {"message": "Expense deleted successfully."},
+            {
+                "success": True,
+                "message": "Expense deleted successfully."
+            },
             status=status.HTTP_200_OK,
         )
 
@@ -97,7 +120,9 @@ def expense_detail(request, pk):
 @api_view(["GET"])
 def category_list(request):
     """Return all valid expense categories."""
-    return Response(get_all_categories(), status=status.HTTP_200_OK)
+    return Response({
+        "categories": get_all_categories()
+    }, status=status.HTTP_200_OK)
 
 
 # ── GET /api/expenses/export/csv/ ────────────────────────────
@@ -117,4 +142,7 @@ def export_csv(request):
     csv_data = export_expenses_to_csv(filters)
     response = HttpResponse(csv_data, content_type="text/csv")
     response["Content-Disposition"] = 'attachment; filename="expenses.csv"'
-    return response
+    return response({
+        "message": "CSV exported successfully."
+    }, status=status.HTTP_200_OK)
+    

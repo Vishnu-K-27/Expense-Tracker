@@ -4,6 +4,12 @@ from Expense.Models.budget import Budget
 
 
 # ── Expense Admin ─────────────────────────────────────────────
+admin.site.site_header  = "Expense Tracker Admin"
+admin.site.site_title   = "Expense-Tracker Admin Portal" 
+admin.site.index_title  = "Welcome to the Expense Tracker Admin"   
+admin.site.site_url     = None  # Disable "View Site" link
+admin.site.empty_value_display = "N/A"  # Show "N/A" for empty fields
+
 
 @admin.register(Expense)
 class ExpenseAdmin(admin.ModelAdmin):
